@@ -26,7 +26,12 @@
                             <td>{{ $index + 1 }}</td>
                             <td>
                                 @if($gallery->image)
-                                    <img src="{{ asset(ltrim($gallery->image, '/')) }}"
+                                    @php
+                                        $src = \Illuminate\Support\Str::startsWith($gallery->image, ['http://', 'https://'])
+                                            ? $gallery->image
+                                            : asset(ltrim($gallery->image, '/'));
+                                    @endphp
+                                    <img src="{{ $src }}"
                                          alt="{{ $gallery->title }}"
                                          width="90"
                                          class="rounded"
