@@ -184,3 +184,16 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
     // Export Report PDF
     Route::get('/products-pdf', [ProductController::class, 'exportPdf'])->name('products.pdf');
 });
+
+/*
+|--------------------------------------------------------------------------
+| SEMENTARA: perbaiki path gambar galeri (HAPUS setelah dijalankan sekali)
+|--------------------------------------------------------------------------
+*/
+Route::get('/fix-gallery-images', function () {
+    Gallery::all()->each(function ($g) {
+        $g->update(['image' => '/images/galleries/' . basename($g->image)]);
+    });
+
+    return Gallery::pluck('image');
+});
