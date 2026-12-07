@@ -5,18 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Gallery;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 
 class GalleryController extends Controller
 {
+    private string $uploadDir = 'images/galleries';
+
     public function index()
     {
         $galleries = Gallery::latest()->get();
-
-        foreach ($galleries as $gallery) {
-            $gallery->display_image = $this->resolveGalleryImage($gallery->image);
-        }
 
         return view('admin.galleries.index', compact('galleries'));
     }
@@ -28,92 +25,88 @@ class GalleryController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
+        $data = $request->validate([
+            'title'    => 'nullable|string|max:255',
             'category' => 'nullable|string|max:100',
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'image'    => 'required|image|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
 
-        if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('galleries', 'public');
-            $validated['image'] = '/storage/' . $path;
-        }
+        $data['image'] = $this->uploadImage($request->file('image'));
 
-        Gallery::create($validated);
+        Gallery::create($data);
 
         return redirect()->route('admin.galleries.index')
-            ->with('success', 'Foto galeri berhasil diupload!');
+            ->with('success', 'Foto berhasil diupload.');
     }
 
     public function edit(Gallery $gallery)
     {
-        $gallery->display_image = $this->resolveGalleryImage($gallery->image);
-
         return view('admin.galleries.edit', compact('gallery'));
     }
 
     public function update(Request $request, Gallery $gallery)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
+        $data = $request->validate([
+            'title'    => 'nullable|string|max:255',
             'category' => 'nullable|string|max:100',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'image'    => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
 
         if ($request->hasFile('image')) {
-            if ($gallery->image && str_starts_with($gallery->image, '/storage/')) {
-                Storage::disk('public')->delete(str_replace('/storage/', '', $gallery->image));
-            }
-
-            $path = $request->file('image')->store('galleries', 'public');
-            $validated['image'] = '/storage/' . $path;
+            $this->deleteImage($gallery->image);
+            $data['image'] = $this->uploadImage($request->file('image'));
+        } else {
+            unset($data['image']);
         }
 
-        $gallery->update($validated);
+        $gallery->update($data);
 
         return redirect()->route('admin.galleries.index')
-            ->with('success', 'Foto galeri berhasil diperbarui!');
+            ->with('success', 'Foto berhasil diperbarui.');
     }
 
     public function destroy(Gallery $gallery)
     {
-        if ($gallery->image && str_starts_with($gallery->image, '/storage/')) {
-            Storage::disk('public')->delete(str_replace('/storage/', '', $gallery->image));
-        }
-
+        $this->deleteImage($gallery->image);
         $gallery->delete();
 
         return redirect()->route('admin.galleries.index')
-            ->with('success', 'Foto galeri berhasil dihapus!');
+            ->with('success', 'Foto dihapus.');
     }
 
-    private function resolveGalleryImage(?string $image): ?string
+    private function uploadImage(UploadedFile $file): string
     {
-        if (!$image) {
-            return null;
+        $dir = public_path($this->uploadDir);
+
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
         }
 
-        $clean = ltrim($image, '/');
+        $name = uniqid('gallery_') . '.' . strtolower($file->getClientOriginalExtension());
+        $file->move($dir, $name);
 
-        if (str_starts_with($image, 'http://') || str_starts_with($image, 'https://')) {
-            return $image;
+        return $this->uploadDir . '/' . $name;
+    }
+
+    private function deleteImage(?string $path): void
+    {
+        if (!$path || preg_match('#^https?://#', $path)) {
+            return;
         }
 
-        // Jika file ada di public/storage/... atau public/images/...
-        if (File::exists(public_path($clean))) {
-            return asset($clean);
-        }
+        $cleanPath = ltrim($path, '/');
 
-        // Jika file ada di storage/app/public/...
-        if (str_starts_with($clean, 'storage/') && Storage::disk('public')->exists(substr($clean, 8))) {
-            return asset($clean);
-        }
+        $candidates = [
+            public_path($cleanPath),
+            public_path('images/galleries/' . basename($cleanPath)),
+            public_path('storage/' . preg_replace('#^storage/#', '', $cleanPath)),
+        ];
 
-        // Fallback jika hanya tersimpan nama file di public/images/
-        if (File::exists(public_path('images/' . basename($clean)))) {
-            return asset('images/' . basename($clean));
+        foreach ($candidates as $fullPath) {
+            if (is_file($fullPath)) {
+                @unlink($fullPath);
+                break;
+            }
         }
-
-        return asset($clean);
     }
 }

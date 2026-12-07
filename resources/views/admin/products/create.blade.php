@@ -1,48 +1,48 @@
 @extends('layouts.admin')
 
-@section('title', 'Tambah Unit Mobil')
+@section('title', 'Upload Foto Galeri')
 
 @section('content')
-    <h4 class="fw-bold mb-3">Tambah Unit Mobil Baru</h4>
+    <h4 class="fw-bold mb-3">Upload Foto Galeri</h4>
+
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     <div class="card border-0 shadow-sm">
         <div class="card-body">
-            <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('admin.galleries.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Nama Mobil</label>
-                        <input type="text" name="name" class="form-control" value="{{ old('name') }}" placeholder="Contoh: Geely EX5" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Tipe Model</label>
-                        <input type="text" name="model_type" class="form-control" value="{{ old('model_type') }}" placeholder="Contoh: Electric SUV" required>
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">Judul Foto</label>
+                        <input type="text" name="title" class="form-control" value="{{ old('title') }}" required>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">Transmisi</label>
-                        <input type="text" name="transmission" class="form-control" value="{{ old('transmission') }}" placeholder="Contoh: Otomatik (EV)" required>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold">Harga (Rp)</label>
-                        <input type="number" name="price" class="form-control" value="{{ old('price') }}" placeholder="450000000" required>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold">Jarak Tempuh / Baterai (km)</label>
-                        <input type="number" name="battery_range" class="form-control" value="{{ old('battery_range') }}" placeholder="550">
+                        <label class="form-label fw-semibold">Kategori</label>
+                        <input type="text" name="category" class="form-control" value="{{ old('category', 'EVENT') }}" placeholder="Contoh: EVENT">
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-semibold">Foto Unit Mobil</label>
-                        <input type="file" name="image" class="form-control" accept="image/*" required>
+                        <label class="form-label fw-semibold">Upload Foto</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-semibold">Deskripsi</label>
-                        <textarea name="description" rows="3" class="form-control">{{ old('description') }}</textarea>
+                        <label class="form-label fw-semibold">Atau URL Gambar</label>
+                        <input type="text" name="image_url" class="form-control" value="{{ old('image_url') }}"
+                               placeholder="/images/geely1.jpeg atau https://...">
+                        <div class="form-text">Isi salah satu: upload file atau URL. Kalau keduanya diisi, file upload yang dipakai.</div>
                     </div>
                 </div>
 
                 <div class="mt-4 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">Simpan Data</button>
-                    <a href="{{ route('admin.products.index') }}" class="btn btn-secondary">Batal</a>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <a href="{{ route('admin.galleries.index') }}" class="btn btn-secondary">Batal</a>
                 </div>
             </form>
         </div>
