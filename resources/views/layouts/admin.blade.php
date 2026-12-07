@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Admin Panel') - Geely Jiwo Tangerang</title>
-    <link rel="icon" type="image/jpg" href="{{ asset('images/images.jpg') }}">
+    <link rel="icon" type="image/png" href="/uploads/galleries/images.png">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
@@ -12,7 +12,7 @@
         <div class="container">
             <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ route('admin.dashboard') }}">
                 <span class="bg-white rounded d-inline-flex align-items-center justify-content-center px-1 py-1" style="height: 34px;">
-                    <img src="{{ asset('images/images.jpg') }}" alt="Logo Geely" style="max-height: 26px; width: auto; object-fit: contain;">
+                    <img src="/uploads/galleries/images.png" alt="Logo Geely" style="max-height: 26px; width: auto; object-fit: contain;">
                 </span>
                 <span>GEELY ADMIN</span>
             </a>
