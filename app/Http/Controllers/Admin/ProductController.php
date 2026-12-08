@@ -4,15 +4,16 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Barryvdh\DomPDF\Facade\Pdf; // butuh: composer require barryvdh/laravel-dompdf
 
 class ProductController extends Controller
 {
     public function index()
     {
         $products = Product::latest()->get();
+
         return view('admin.products.index', compact('products'));
     }
 
@@ -23,25 +24,21 @@ class ProductController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'model_type' => 'required|string|max:100',
-            'transmission' => 'required|string|max:100',
-            'price' => 'required|numeric|min:0',
-            'battery_range' => 'nullable|integer|min:0',
-            'description' => 'nullable|string',
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ]);
+        $data = $this->validateData($request);
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('products', 'public');
-            $validated['image'] = '/storage/' . $path;
+            $data['image'] = $request->file('image')->store('products', 'public');
         }
 
-        Product::create($validated);
+        Product::create($data);
 
         return redirect()->route('admin.products.index')
-            ->with('success', 'Data unit mobil berhasil ditambahkan!');
+            ->with('success', 'Mobil berhasil ditambahkan.');
+    }
+
+    public function show(Product $product)
+    {
+        return redirect()->route('admin.products.edit', $product);
     }
 
     public function edit(Product $product)
@@ -51,46 +48,56 @@ class ProductController extends Controller
 
     public function update(Request $request, Product $product)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'model_type' => 'required|string|max:100',
-            'transmission' => 'required|string|max:100',
-            'price' => 'required|numeric|min:0',
-            'battery_range' => 'nullable|integer|min:0',
-            'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ]);
+        $data = $this->validateData($request);
 
         if ($request->hasFile('image')) {
-            if ($product->image && str_starts_with($product->image, '/storage/')) {
-                Storage::disk('public')->delete(str_replace('/storage/', '', $product->image));
-            }
-            $path = $request->file('image')->store('products', 'public');
-            $validated['image'] = '/storage/' . $path;
+            $this->deleteImage($product->image);
+            $data['image'] = $request->file('image')->store('products', 'public');
         }
 
-        $product->update($validated);
+        $product->update($data);
 
         return redirect()->route('admin.products.index')
-            ->with('success', 'Data unit mobil berhasil diperbarui!');
+            ->with('success', 'Mobil berhasil diperbarui.');
     }
 
     public function destroy(Product $product)
     {
-        if ($product->image && str_starts_with($product->image, '/storage/')) {
-            Storage::disk('public')->delete(str_replace('/storage/', '', $product->image));
-        }
-
+        $this->deleteImage($product->image);
         $product->delete();
 
         return redirect()->route('admin.products.index')
-            ->with('success', 'Data unit mobil berhasil dihapus!');
+            ->with('success', 'Mobil berhasil dihapus.');
     }
 
     public function exportPdf()
     {
-        $products = Product::all();
-        $pdf = Pdf::loadView('admin.products.pdf', compact('products'));
-        return $pdf->download('laporan-lineup-geely-jiwo-tangerang.pdf');
+        $products = Product::latest()->get();
+
+        $pdf = Pdf::loadView('admin.products.pdf', compact('products'))
+            ->setPaper('a4', 'landscape');
+
+        return $pdf->download('lineup-mobil-geely.pdf');
+    }
+
+    private function validateData(Request $request): array
+    {
+        return $request->validate([
+            'name'          => 'required|string|max:255',
+            'model_type'    => 'nullable|string|max:255',
+            'transmission'  => 'nullable|string|max:255',
+            'price'         => 'required|numeric|min:0',
+            'battery_range' => 'nullable|numeric|min:0',
+            'description'   => 'nullable|string',
+            'image'         => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+        ]);
+    }
+
+    private function deleteImage(?string $path): void
+    {
+        // jangan hapus kalau gambar berupa URL eksternal
+        if ($path && !str_starts_with($path, 'http')) {
+            Storage::disk('public')->delete($path);
+        }
     }
 }

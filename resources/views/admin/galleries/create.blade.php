@@ -32,8 +32,9 @@
 
                     @if ($errors->any())
                         <div class="alert alert-danger">
+                            <div class="fw-semibold mb-1">Periksa kembali input berikut:</div>
                             <ul class="mb-0">
-                                @foreach ($errors->all() as$error)
+                                @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>
                                 @endforeach
                             </ul>
@@ -60,12 +61,16 @@
 
                         <div class="mb-3">
                             <label for="category" class="form-label fw-semibold">Kategori</label>
-                            <input type="text"
-                                   id="category"
-                                   name="category"
-                                   value="{{ old('category') }}"
-                                   class="form-control @error('category') is-invalid @enderror"
-                                   placeholder="Contoh: EVENT / SERAH TERIMA">
+                            <select id="category"
+                                    name="category"
+                                    class="form-select @error('category') is-invalid @enderror">
+                                <option value="">-- Pilih Kategori --</option>
+                                @foreach (['EVENT', 'SERAH TERIMA', 'SHOWROOM'] as $cat)
+                                    <option value="{{ $cat }}" {{ old('category') === $cat ? 'selected' : '' }}>
+                                        {{ $cat }}
+                                    </option>
+                                @endforeach
+                            </select>
                             @error('category')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -90,11 +95,12 @@
 
                             <div class="mt-3">
                                 <img id="preview-image"
-                                     src="#"
+                                     src=""
                                      alt="Preview Foto"
                                      width="180"
                                      height="120"
-                                     style="display: none; object-fit: cover; border-radius: 8px; border: 1px solid #dee2e6;">
+                                     class="d-none border rounded"
+                                     style="object-fit: cover;">
                             </div>
                         </div>
 
@@ -115,21 +121,28 @@
 </div>
 
 <script>
-    document.getElementById('image').addEventListener('change', function (e) {
-        const file = e.target.files[0];
-        const preview = document.getElementById('preview-image');
+    document.addEventListener('DOMContentLoaded', function () {
+        const inputImage = document.getElementById('image');
+        const previewImage = document.getElementById('preview-image');
 
-        if (file) {
+        if (!inputImage || !previewImage) return;
+
+        inputImage.addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+
+            if (!file) {
+                previewImage.removeAttribute('src');
+                previewImage.classList.add('d-none');
+                return;
+            }
+
             const reader = new FileReader();
             reader.onload = function (event) {
-                preview.src = event.target.result;
-                preview.style.display = 'block';
+                previewImage.src = event.target.result;
+                previewImage.classList.remove('d-none');
             };
             reader.readAsDataURL(file);
-        } else {
-            preview.src = '#';
-            preview.style.display = 'none';
-        }
+        });
     });
 </script>
 

@@ -1,9 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit Foto Galeri')
+@section('title', 'Tambah Lineup Mobil')
 
 @section('content')
-    <h4 class="fw-bold mb-3">Edit Foto Galeri</h4>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">Tambah Lineup Mobil</h4>
+        <a href="{{ route('admin.products.index') }}" class="btn btn-secondary">Kembali</a>
+    </div>
 
     @if ($errors->any())
         <div class="alert alert-danger">
@@ -17,44 +20,50 @@
 
     <div class="card border-0 shadow-sm">
         <div class="card-body">
-            <form action="{{ route('admin.galleries.update', $gallery) }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
-                @method('PUT')
+
                 <div class="row g-3">
-                    <div class="col-md-8">
-                        <label class="form-label fw-semibold">Judul Foto</label>
-                        <input type="text" name="title" class="form-control" value="{{ old('title', $gallery->title) }}" required>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Nama Mobil <span class="text-danger">*</span></label>
+                        <input type="text" name="name" value="{{ old('name') }}" class="form-control" required>
                     </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Tipe Model <span class="text-danger">*</span></label>
+                        <input type="text" name="model_type" value="{{ old('model_type') }}" class="form-control" placeholder="Contoh: Electric SUV" required>
+                    </div>
+
                     <div class="col-md-4">
-                        <label class="form-label fw-semibold">Kategori</label>
-                        <input type="text" name="category" class="form-control" value="{{ old('category', $gallery->category) }}">
+                        <label class="form-label fw-semibold">Transmisi <span class="text-danger">*</span></label>
+                        <input type="text" name="transmission" value="{{ old('transmission') }}" class="form-control" placeholder="Contoh: Otomatik (EV)" required>
                     </div>
 
-                    @if ($gallery->image)
-                        <div class="col-12">
-                            <label class="form-label fw-semibold d-block">Foto Saat Ini</label>
-                            <img src="{{ \Illuminate\Support\Str::startsWith($gallery->image, ['http://', 'https://']) ? $gallery->image : '/' . ltrim($gallery->image, '/') }}"
-                                 alt="{{ $gallery->title }}" width="160" class="rounded border"
-                                 style="height: 100px; object-fit: cover;">
-                        </div>
-                    @endif
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Harga (Rp) <span class="text-danger">*</span></label>
+                        <input type="number" name="price" value="{{ old('price') }}" class="form-control" min="0" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Jarak Tempuh / Range (km)</label>
+                        <input type="number" name="battery_range" value="{{ old('battery_range') }}" class="form-control" min="0">
+                    </div>
 
                     <div class="col-12">
-                        <label class="form-label fw-semibold">Ganti Foto (opsional)</label>
-                        <input type="file" name="image" class="form-control" accept="image/*">
+                        <label class="form-label fw-semibold">Foto Mobil <span class="text-danger">*</span></label>
+                        <input type="file" name="image" accept=".jpg,.jpeg,.png,.webp,image/*" class="form-control" required>
+                        <div class="form-text">Format: JPG, JPEG, PNG, WEBP. Maksimal 2 MB.</div>
                     </div>
+
                     <div class="col-12">
-                        <label class="form-label fw-semibold">Atau URL Gambar</label>
-                        <input type="text" name="image_url" class="form-control"
-                               value="{{ old('image_url', $gallery->image) }}"
-                               placeholder="/images/geely1.jpeg atau https://...">
-                        <div class="form-text">Kosongkan upload kalau ingin memakai URL ini.</div>
+                        <label class="form-label fw-semibold">Deskripsi</label>
+                        <textarea name="description" rows="4" class="form-control">{{ old('description') }}</textarea>
                     </div>
                 </div>
 
-                <div class="mt-4 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">Perbarui</button>
-                    <a href="{{ route('admin.galleries.index') }}" class="btn btn-secondary">Batal</a>
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <a href="{{ route('admin.products.index') }}" class="btn btn-secondary">Batal</a>
+                    <button type="submit" class="btn btn-primary">Simpan Mobil</button>
                 </div>
             </form>
         </div>
